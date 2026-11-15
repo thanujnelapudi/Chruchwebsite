@@ -49,6 +49,12 @@ const SOURCE_ICONS: Record<SourceItem['fileType'], typeof FileText> = {
   other: FileIcon,
 };
 
+const monthFormatter = new Intl.DateTimeFormat('en-IN', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
 const getYouTubeId = (url: string) => {
   if (!url) return '';
   if (url.length === 11 && !url.includes('/')) return url;
@@ -60,6 +66,7 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('');
   const [selectedSeries, setSeries] = useState('');
+  const [selectedMonth, setMonth] = useState('');
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfTitle, setPdfTitle] = useState('');
   const [seriesOpen, setSeriesOpen] = useState(false);
@@ -99,12 +106,21 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
     ignoreLocation: true,
   }), [sermons]);
 
+  const months = useMemo(() => {
+    const values = sermons.flatMap(({ date }) =>
+      date && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date) ? [date.slice(0, 7)] : []
+    );
+    return [...new Set(values)].sort().reverse();
+  }, [sermons]);
+  const hasFilterOptions = allSeries.length > 0 || months.length > 0;
+
   const filtered = useMemo(() => {
     let r = query.trim() ? fuse.search(query).map(x => x.item) : [...sermons];
     if (category) r = r.filter(s => s.category === category);
     if (selectedSeries) r = r.filter(s => s.series === selectedSeries);
+    if (selectedMonth) r = r.filter(s => s.date?.slice(0, 7) === selectedMonth);
     return r;
-  }, [query, category, selectedSeries, fuse, sermons]);
+  }, [query, category, selectedSeries, selectedMonth, fuse, sermons]);
 
   const pillRef = useRef<HTMLDivElement>(null);
 
@@ -139,8 +155,8 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
     };
   }, [notesMenuFor]);
 
-  const clearAll = () => { setQuery(''); setSeries(''); };
-  const hasFilters = query || selectedSeries;
+  const clearAll = () => { setQuery(''); setSeries(''); setMonth(''); };
+  const hasFilters = query || selectedSeries || selectedMonth;
 
   // Notes / Sources split button — shared between the featured card and grid cards.
   const renderNotesButton = (sermon: Sermon, variant: 'featured' | 'card') => {
@@ -240,7 +256,7 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
       {/* Removed the fixed z-40 backdrop that was covering the dropdowns and intercepting clicks */}
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-0 md:pt-40 md:pb-2 px-6 flex flex-col justify-end z-10">
+      <section className={`relative pt-32 pb-0 md:pt-40 md:pb-2 px-6 flex flex-col justify-end ${seriesOpen ? 'z-30' : 'z-10'}`}>
 
         <div className="max-w-[85rem] w-full mx-auto relative z-10 flex flex-col items-center">
 
@@ -294,19 +310,20 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
                 />
               </div>
 
-              {allSeries.length > 0 && (
+              {hasFilterOptions && (
                 <div className="w-px h-6 bg-white/10 mx-1 md:mx-2 shrink-0" />
               )}
 
               <div className="flex items-center justify-center gap-0.5 md:gap-2 shrink-0 px-1 md:px-0">
-                {allSeries.length > 0 && (
+                {hasFilterOptions && (
                   <div className="relative">
                     <button
                       onClick={() => { setSeriesOpen(!seriesOpen); }}
                       className="group w-8 h-8 md:w-[38px] md:h-[38px] flex items-center justify-center rounded-full hover:bg-white/5 transition-colors focus:outline-none"
-                      title="Filter by Series"
+                      title="Filter sermons by series or month"
+                      aria-expanded={seriesOpen}
                     >
-                      <Filter className={`w-4 h-4 md:w-[18px] md:h-[18px] transition-colors ${selectedSeries ? 'text-[#C0A87D]' : 'text-[#FDFBF7]/30 group-hover:text-[#FDFBF7]/60'}`} />
+                      <Filter className={`w-4 h-4 md:w-[18px] md:h-[18px] transition-colors ${selectedSeries || selectedMonth ? 'text-[#C0A87D]' : 'text-[#FDFBF7]/30 group-hover:text-[#FDFBF7]/60'}`} />
                     </button>
                     <AnimatePresence>
                       {seriesOpen && (
@@ -318,12 +335,29 @@ export default function SermonsView({ sermons, allSeries, sources = [] }: Props)
                             transition={{ duration: 0.2 }}
                             className="absolute top-full right-0 md:right-auto md:left-1/2 md:-translate-x-1/2 mt-3 w-64 bg-[#0A1428]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-[0_15px_40px_rgba(0,0,0,0.6)] z-50 overflow-hidden py-2 px-1"
                           >
-                            <button
+                            {months.length > 0 && (
+                              <label className="block px-4 py-2 text-sm text-[#FDFBF7]/80">
+                                Month
+                                <select
+                                  value={selectedMonth}
+                                  onChange={e => setMonth(e.target.value)}
+                                  className="mt-1 block w-full rounded-md border border-white/20 bg-[#0A1428] px-2 py-2 text-sm text-[#FDFBF7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C0A87D]"
+                                >
+                                  <option value="">All months</option>
+                                  {months.map(month => (
+                                    <option key={month} value={month}>
+                                      {monthFormatter.format(new Date(month + '-01'))}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                            {allSeries.length > 0 && <button
                               onClick={() => { setSeries(''); setSeriesOpen(false); }}
                               className={`w-full text-left px-4 py-2.5 text-sm font-paragraph rounded-md transition-colors ${selectedSeries === '' ? 'text-[#C0A87D] bg-white/5' : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7] hover:bg-white/5'}`}
                             >
                               All Series
-                            </button>
+                            </button>}
                             <div className="w-full h-px bg-white/5 my-1" />
                             <div className="max-h-60 overflow-y-auto">
                               {allSeries.map(s => (
