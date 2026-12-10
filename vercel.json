@@ -3,6 +3,16 @@
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
   "installCommand": "npm install",
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [
+        { "type": "host", "value": "^thepillaroffireministries\\.vercel\\.app$" }
+      ],
+      "destination": "https://www.thepillaroffireministries.org/:path",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",

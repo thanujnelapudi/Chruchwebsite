@@ -11,13 +11,17 @@ interface HeadProps {
 export function Head({
   title,
   description = "A Spirit-filled church in Hyderabad dedicated to worship, prayer, and proclaiming God's Word.",
-  image = "/images/og-default.jpg",
+  image = "/icons/apple-touch-icon.png",
   url,
   noindex = false,
 }: HeadProps) {
   const siteTitle = design.brand.name;
   const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
-  const canonicalUrl = url ?? (typeof window !== "undefined" ? window.location.href : "");
+  const site = import.meta.env.SITE;
+  const pageUrl = url ?? (typeof window !== "undefined" ? window.location.pathname : undefined);
+  const canonicalPath = pageUrl ? `${new URL(pageUrl, site).pathname.replace(/\/+$/, "")}/` : undefined;
+  const canonicalUrl = !noindex && canonicalPath ? new URL(canonicalPath, site).href : undefined;
+  const socialImage = new URL(image, site).href;
 
   return (
     <>
@@ -35,7 +39,7 @@ export function Head({
       <meta property="og:type" content="website" />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={image} />
+      <meta property="og:image" content={socialImage} />
       {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
       <meta property="og:site_name" content={siteTitle} />
 
@@ -43,10 +47,10 @@ export function Head({
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image" content={socialImage} />
 
       {/* Favicon */}
-      <link rel="icon" type="image/png" href="/icons/favicon.png" />
+      <link rel="icon" type="image/png" sizes="96x96" href="/icons/ministry-favicon.png" />
       <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       <meta name="application-name" content={siteTitle} />
       <meta name="apple-mobile-web-app-title" content={siteTitle} />

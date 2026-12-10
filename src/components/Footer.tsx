@@ -1,7 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import design from "../../config/design.json";
 
-const { brand, services } = design;
+const { brand } = design;
 
 export default function Footer() {
   return (
@@ -74,7 +74,7 @@ export default function Footer() {
               </div>
               <div className="flex items-start group">
                 <Mail className="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-[#0B1221]/50 group-hover:text-[#C0A87D] transition-colors duration-300" />
-                <p className="font-paragraph text-sm text-[#0B1221]/80 group-hover:text-[#C0A87D] transition-colors duration-300 cursor-pointer">{brand.email}</p>
+                <a href={`mailto:${brand.email}`} className="font-paragraph text-sm text-[#0B1221]/80 group-hover:text-[#C0A87D] transition-colors duration-300">{brand.email}</a>
               </div>
               <div className="flex items-start">
                 <MapPin className="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-[#0B1221]/50" />

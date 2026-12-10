@@ -1,21 +1,20 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { getSermonById, getSermons, getSourcesForSermon, sanityImage } from "@/lib/sanity";
-import type { Source } from "@/lib/sanity";
+import { getSermons, getSourcesForSermon, sanityImage } from "@/lib/sanity";
+import type { Sermon, Source } from "@/lib/sanity";
 import { PDFViewerModal } from "@/components/islands/PDFViewerModal";
 import { ArrowLeft, Calendar, User, Tag, BookOpen, Play, Download, FileText, Image as ImageIcon, File as FileIcon } from "lucide-react";
 
+interface Props {
+  sermon: Sermon;
+}
+
 export async function getStaticPaths() {
   const sermons = await getSermons();
-  return sermons.map((s) => ({ params: { id: s._id } }));
+  return sermons.map((sermon) => ({ params: { id: sermon._id }, props: { sermon } }));
 }
 
-const { id } = Astro.params;
-const sermon = await getSermonById(id);
-
-if (!sermon) {
-  return Astro.redirect("/sermons", 301);
-}
+const { sermon } = Astro.props;
 
 const supportingSources: Source[] = await getSourcesForSermon(sermon._id).catch(() => []);
 const SOURCE_ICON = { pdf: FileText, image: ImageIcon, docx: FileIcon, other: FileIcon } as const;
@@ -38,7 +37,7 @@ const formattedDate = sermon.date
 
 <Layout
   title={sermon.title}
-  description={sermon.description ?? `${sermon.title} — ${sermon.speaker}`}
+  description={sermon.description?.trim() || `Watch ${sermon.title}, a sermon from The Pillar of Cloud Tabernacle.`}
   image={thumbnailUrl}
 >
   <div class="min-h-screen bg-background pt-24">
@@ -48,7 +47,7 @@ const formattedDate = sermon.date
         href="/sermons"
         class="inline-flex items-center gap-2 font-paragraph text-sm text-primary/70 hover:text-primary transition-colors mb-10"
       >
-        <ArrowLeft class="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4" />
         Back to Sermons
       </a>
 
@@ -65,13 +64,13 @@ const formattedDate = sermon.date
         <div class="flex flex-wrap gap-6 text-foreground/60 font-paragraph text-sm">
           {sermon.speaker && (
             <span class="flex items-center gap-2">
-              <User class="w-4 h-4" />
+              <User className="w-4 h-4" />
               {sermon.speaker}
             </span>
           )}
           {formattedDate && (
             <span class="flex items-center gap-2">
-              <Calendar class="w-4 h-4" />
+              <Calendar className="w-4 h-4" />
               {formattedDate}
             </span>
           )}
@@ -107,7 +106,7 @@ const formattedDate = sermon.date
       {sermon.pdfUrl && (
         <div class="flex flex-col sm:flex-row gap-4 p-6 bg-primary/5 border border-primary/10 mb-10">
           <div class="flex items-center gap-3 flex-1">
-            <BookOpen class="w-6 h-6 text-primary flex-shrink-0" />
+            <BookOpen className="w-6 h-6 text-primary flex-shrink-0" />
             <div>
               <p class="font-heading text-lg text-primary">Sermon Notes</p>
               <p class="font-paragraph text-sm text-foreground/60">
@@ -123,7 +122,7 @@ const formattedDate = sermon.date
               data-pdf-title={sermon.title}
               class="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-paragraph text-sm transition-colors"
             >
-              <BookOpen class="w-4 h-4" />
+              <BookOpen className="w-4 h-4" />
               View Notes
             </button>
             <a
@@ -133,7 +132,7 @@ const formattedDate = sermon.date
               rel="noopener noreferrer"
               class="flex items-center gap-2 px-6 py-3 border border-primary/30 text-primary hover:bg-primary hover:text-white hover:border-primary font-paragraph text-sm transition-colors"
             >
-              <Download class="w-4 h-4" />
+              <Download className="w-4 h-4" />
               Download
             </a>
           </div>
@@ -154,7 +153,7 @@ const formattedDate = sermon.date
                   rel="noopener noreferrer"
                   class="flex items-start gap-3 p-4 bg-primary/5 border border-primary/10 hover:border-primary/30 transition-colors"
                 >
-                  <Icon class="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <Icon className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <div>
                     <p class="font-paragraph text-sm text-primary">{s.title}</p>
                     {s.caption && (

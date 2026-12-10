@@ -194,7 +194,7 @@ export default function HomePageClient({ latestSermon, events, songs, dailyVerse
                       className="bg-white/5 backdrop-blur-xl p-8 text-center group border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-200 hover:-translate-y-2 hover:bg-[#C0A87D] hover:border-[#C0A87D] hover:shadow-[0_15px_40px_rgba(192,168,125,0.4)] relative overflow-hidden h-full flex flex-col justify-center"
                     >
                       <Icon className="w-8 h-8 mx-auto mb-4 text-[#C0A87D] group-hover:text-[#0B1221] transition-transform duration-200 group-hover:scale-110 relative z-10" strokeWidth={1.5} />
-                      <h3 className="font-heading text-xl text-white group-hover:text-[#0B1221] mb-2 tracking-wide transition-colors duration-200 relative z-10">{title}</h3>
+                      <h2 className="font-heading text-xl text-white group-hover:text-[#0B1221] mb-2 tracking-wide transition-colors duration-200 relative z-10">{title}</h2>
                       <p className="font-paragraph text-sm text-white/80 group-hover:text-[#0B1221]/90 transition-colors duration-200 mb-1 relative z-10">{desc1}</p>
                       <p className="font-paragraph text-xs text-white/50 group-hover:text-[#0B1221]/70 transition-colors duration-200 mb-5 relative z-10 flex-grow">{desc2}</p>
                       
@@ -252,7 +252,7 @@ export default function HomePageClient({ latestSermon, events, songs, dailyVerse
                 <div className="absolute inset-0">
                   {displayImageUrl ? (
                     <>
-                      <img loading="lazy" src={displayImageUrl} alt="Daily Verse Background" className="w-full h-full object-cover" />
+                      <img loading="lazy" src={displayImageUrl} alt="" className="w-full h-full object-cover" />
                     </>
                   ) : (
                     <div className="absolute inset-0 opacity-[0.02] pointer-events-none"
@@ -269,15 +269,15 @@ export default function HomePageClient({ latestSermon, events, songs, dailyVerse
                     viewport={{ once: true, margin: '0px' }} variants={fadeUpVariant}
                     className="flex flex-col items-center justify-center text-center py-4"
                   >
-                    <span className={`font-paragraph text-sm font-semibold uppercase tracking-[0.2em] mb-12 block ${displayImageUrl ? 'text-highlight-hover' : 'text-secondary'}`}>
+                    <h2 className={`font-paragraph text-sm font-semibold uppercase tracking-[0.2em] mb-12 block ${displayImageUrl ? 'text-highlight-hover' : 'text-secondary'}`}>
                       Quote Of The Day
-                    </span>
-                    <h2
+                    </h2>
+                    <blockquote
                       className={`font-heading text-xl md:text-2xl mb-12 italic max-w-5xl mx-auto text-balance ${displayImageUrl ? 'text-white/85' : 'text-primary/85'}`}
                       style={{ fontWeight: 400, letterSpacing: '0.04em', lineHeight: 1.8 }}
                     >
                       "{displayVerseText}"
-                    </h2>
+                    </blockquote>
                     {displayVerseRef && (
                       <div className="flex items-center justify-center gap-4">
                         <div className={`w-8 h-px ${displayImageUrl ? 'bg-white/20' : 'bg-primary/20'}`} />
@@ -470,7 +470,7 @@ export default function HomePageClient({ latestSermon, events, songs, dailyVerse
                   {songs.length > 0 ? songs.map((song) => (
                     <a href={song.audioLink || '/songs'} target={song.audioLink ? '_blank' : '_self'} rel={song.audioLink ? 'noopener noreferrer' : ''} key={song._id} className="group flex items-center justify-between border-b border-white/5 pb-6 cursor-pointer">
                       <div>
-                        <h4 className="font-heading text-xl text-white/90 group-hover:text-[#C0A87D] transition-colors">{song.songTitle}</h4>
+                        <h3 className="font-heading text-xl text-white/90 group-hover:text-[#C0A87D] transition-colors">{song.songTitle}</h3>
                         <p className="font-paragraph text-sm text-white/40 mt-1 uppercase tracking-wider">{song.artist ?? 'Traditional'}</p>
                       </div>
                       <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[#C0A87D] group-hover:border-[#C0A87D] transition-all shadow-sm">
@@ -494,7 +494,7 @@ export default function HomePageClient({ latestSermon, events, songs, dailyVerse
               className="relative p-12 md:p-24 lg:pl-16 flex flex-col justify-center overflow-hidden min-h-[500px] border-l-0 lg:border-l border-white/5 group bg-[#0B1221]"
             >
               {/* Dynamic Interactive Background */}
-              <div className="absolute inset-0 bg-cover bg-center opacity-70 transition-transform duration-[2000ms] ease-out group-hover:scale-[1.03]" style={{ backgroundImage: `url('/images/watchview-bg.jpg')` }} />
+              <div className="absolute inset-0 bg-cover bg-center opacity-70 transition-transform duration-[2000ms] ease-out group-hover:scale-[1.03]" style={{ backgroundImage: `url('/images/watchview-bg.webp')` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1221] via-[#0B1221]/50 to-transparent" />
               <div className="absolute inset-0 bg-[#0A1428]/20 backdrop-blur-[1px] group-hover:backdrop-blur-0 transition-all duration-700" />
 

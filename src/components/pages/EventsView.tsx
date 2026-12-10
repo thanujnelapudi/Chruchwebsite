@@ -75,9 +75,9 @@ export default function EventsView({ events }: Props) {
                           
                           {/* Title Overlay Layer */}
                           <div className="absolute bottom-0 left-0 w-full p-6 md:p-8">
-                            <h3 className="font-heading text-3xl md:text-4xl text-[#FDFBF7] group-hover:text-[#C0A87D] transition-colors drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] tracking-wide leading-tight">
+                            <h2 className="font-heading text-3xl md:text-4xl text-[#FDFBF7] group-hover:text-[#C0A87D] transition-colors drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] tracking-wide leading-tight">
                               {event.title}
-                            </h3>
+                            </h2>
                           </div>
                         </div>
                         

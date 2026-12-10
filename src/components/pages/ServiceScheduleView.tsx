@@ -71,9 +71,9 @@ export default function ServiceScheduleView({ services }: Props) {
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
                         <div className="mb-3">
-                          <h3 className="font-heading text-lg lg:text-xl text-[#FDFBF7] leading-[1.3] tracking-wide font-light group-hover:text-[#C0A87D] transition-colors duration-500">
+                          <h2 className="font-heading text-lg lg:text-xl text-[#FDFBF7] leading-[1.3] tracking-wide font-light group-hover:text-[#C0A87D] transition-colors duration-500">
                             {service.serviceName}
-                          </h3>
+                          </h2>
                         </div>
                         <div className="flex flex-col gap-2.5 text-sm text-[#FDFBF7]/60 font-light tracking-wide mt-4 border-t border-white/[0.03] pt-4">
                           {service.dayOfWeek && (

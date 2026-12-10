@@ -26,7 +26,7 @@ export default function WatchLiveView({ channelId, recentSermons }: Props) {
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-90 scale-[1.02]"
-          style={{ backgroundImage: 'url(/images/watchview-bg.jpg)' }}
+          style={{ backgroundImage: 'url(/images/watchview-bg.webp)' }}
         />
         {/* Uniform light overlay ensures all corners of the image (worshipers, lit corner) are perfectly visible */}
         <div className="absolute inset-0 bg-[#0B1221]/40" />

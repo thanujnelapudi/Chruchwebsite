@@ -1,17 +1,21 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import EventDetailView from "@/components/pages/EventDetailView";
-import { getAllEvents, getEventById, sanityImage } from "@/lib/sanity";
+import { getAllEvents, sanityImage } from "@/lib/sanity";
+import type { Event } from "@/lib/sanity";
 
-export async function getStaticPaths() {
-  const events = await getAllEvents().catch(() => []);
-  return events.map(e => ({ params: { id: e._id } }));
+interface Props {
+  raw: Event;
 }
 
-const { id } = Astro.params;
-const raw = await getEventById(id).catch(() => null);
+export async function getStaticPaths() {
+  const events = await getAllEvents();
+  return events.map(raw => ({ params: { id: raw._id }, props: { raw } }));
+}
 
-const event = raw ? {
+const { raw } = Astro.props;
+
+const event = {
   _id: raw._id,
   title: raw.title,
   eventDate: raw.eventDate,
@@ -20,9 +24,9 @@ const event = raw ? {
   imageUrl: raw.eventImage
     ? sanityImage(raw.eventImage).width(1200).url()
     : null,
-} : null;
+};
 ---
 
-<Layout title={event?.title ?? "Event"} description={event?.description ?? "Event details"}>
+<Layout title={event.title} description={event.description?.trim() || `${event.title} at The Pillar of Cloud Tabernacle.`} image={event.imageUrl ?? undefined}>
   <EventDetailView event={event} client:load />
 </Layout>

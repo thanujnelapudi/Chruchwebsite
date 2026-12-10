@@ -15,12 +15,17 @@ interface Props {
 const {
   title,
   description = "The Pillar of Cloud Tabernacle — End Time Message Church in Hyderabad, India. A Spirit-filled congregation under Pastor K. Andrew. Join us for Sunday worship at 10:00 AM. Watch live on YouTube.",
-  image = "/images/og-default.jpg",
+  image = "/icons/apple-touch-icon.png",
   noindex = false,
 } = Astro.props;
 
-const siteTitle = design.brand.name;
-const fullTitle  = title ? `${title} | ${siteTitle}` : "The Pillar of Cloud Tabernacle | End Time Message Church Hyderabad";
+const siteTitle = "The Pillar of Fire Ministries";
+const fullTitle = title ? `${title} | ${siteTitle}` : `${siteTitle} | Church in Hyderabad`;
+const site = import.meta.env.SITE;
+const pathname = `${Astro.url.pathname.replace(/\/+$/, "")}/`;
+const canonicalUrl = new URL(pathname, site).href;
+const socialImage = new URL(image, site).href;
+const { address, email } = design.brand;
 ---
 
 <html lang="en" class="w-full h-full">
@@ -29,59 +34,43 @@ const fullTitle  = title ? `${title} | ${siteTitle}` : "The Pillar of Cloud Tabe
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content="The Pillar of Fire Ministries, the Church in Hyderabad, End Time Message Church Hyderabad, Moula Ali, Pillar of Cloud Tabernacle, End Time Church" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={Astro.url.href} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
 
     <meta property="og:type"        content="website" />
     <meta property="og:title"       content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image"       content={image} />
-    <meta property="og:url"         content={Astro.url.href} />
+    <meta property="og:image"       content={socialImage} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:site_name"   content={siteTitle} />
 
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image"       content={image} />
+    <meta name="twitter:image"       content={socialImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Dancing+Script:wght@400;500;600;700&family=Herr+Von+Muellerhoff&display=swap" rel="stylesheet" />
 
-    <link rel="icon"             type="image/png" href="/icons/favicon.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/ministry-favicon.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="application-name" content="The Pillar Of Cloud Tabernacle" />
     <meta name="apple-mobile-web-app-title" content="The Pillar Of Cloud Tabernacle" />
     <meta name="theme-color" content="#1E3A8A" />
 
     {/* WebSite Structured Data for Google Site Name Branding */}
-    {Astro.url.pathname === '/' && (
+    {pathname === '/' && (
       <script type="application/ld+json" is:inline set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "The Pillar Of Cloud Tabernacle",
-        "url": "https://thepillaroffireministries.vercel.app/"
+        "name": siteTitle,
+        "alternateName": "The Pillar of Cloud Tabernacle",
+        "url": canonicalUrl
       })} />
     )}
 
-    {/* Preload High-Priority Hero Background Assets to Prevent Flicker */}
-    {Astro.url.pathname === '/' && (
-      <>
-        <link rel="preload" as="image" href="https://static.wixstatic.com/media/9e129b_7c11a873db554fe6b146a8648d43d667~mv2.png" />
-        <link rel="preload" as="video" href="/videos/hero-clouds.mp4" type="video/mp4" />
-      </>
-    )}
-
-    {/* Google Analytics (Replace G-YOUR_MEASUREMENT_ID with actual ID) */}
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-YOUR_MEASUREMENT_ID"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-YOUR_MEASUREMENT_ID');
-    </script>
   </head>
 
   <body class="w-full min-h-full bg-background text-foreground">
@@ -92,43 +81,28 @@ const fullTitle  = title ? `${title} | ${siteTitle}` : "The Pillar of Cloud Tabe
       <slot />
     </main>
 
-    <Footer client:load />
+    <Footer />
     <Analytics />
 
     {/* Invisible JSON-LD Structured Data for Google SEO */}
-    {Astro.url.pathname === '/' && (
+    {pathname === '/' && (
       <script type="application/ld+json" is:inline set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Church",
-        "name": "The Pillar of Cloud Tabernacle",
-        "alternateName": "The Pillar of Fire Ministries",
-        "description": "End Time Message Church in Hyderabad, India. A Spirit-filled congregation following the teachings of the end time message. Located in Moula Ali, Hyderabad, Telangana.",
-        "url": "https://thepillaroffireministries.vercel.app",
-        "telephone": "",
-        "email": "thepillarofcloudtabernacle@gmail.com",
+        "name": address.line1,
+        "alternateName": siteTitle,
+        "url": canonicalUrl,
+        "email": email,
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "Moula Ali",
-          "addressLocality": "Hyderabad",
-          "addressRegion": "Telangana",
-          "postalCode": "500040",
+          "addressLocality": address.city,
+          "addressRegion": address.state,
+          "postalCode": address.zip,
           "addressCountry": "IN"
         },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": "17.4239",
-          "longitude": "78.5671"
-        },
-        "openingHours": [
-          "Su 10:00-12:00",
-          "We 19:00-20:00",
-          "Fr 10:30-12:00",
-          "Fr 19:00-20:30"
-        ],
         "sameAs": [
           "https://www.youtube.com/@PastorK.Andrew"
-        ],
-        "keywords": "End Time Message Church Hyderabad, Pillar of Cloud Tabernacle, Pillar of Fire Ministries, Pastor K Andrew, Message Church India, William Branham Message Church Hyderabad, Moula Ali Church"
+        ]
       })} />
     )}
   </body>

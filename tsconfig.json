@@ -25,6 +25,7 @@
       "@/integrations": ["integrations"]
     }
   },
+  "exclude": ["dist", "node_modules", "sanity/dist"],
   "include": [
     "src",
     "integrations",
